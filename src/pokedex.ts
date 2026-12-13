@@ -8,16 +8,20 @@ export type CLICommand = {
     callback: (self: Pokedex, args: string[], rawLine: string) => void;
 };
 
-export type CLICommandOrFactory = CLICommand | ((rl : Interface) => CLICommand);
+export type CLICommandOrFactory = CLICommand | (() => CLICommand);
 
 export class Pokedex {
     private readonly _commands: Record<string, CLICommand>;
-    private readonly _interface: Interface;
+    private readonly _readline: Interface;
+
+    get readline() : Interface {
+        return this._readline;
+    }
 
     constructor(commands: CLICommandOrFactory[] = []) {
         this._commands = {};
 
-        const rl = this._interface = createInterface({
+        const rl = this._readline = createInterface({
             input: stdin,
             output: stdout,
             prompt: 'Pokedex > ',
@@ -46,7 +50,7 @@ export class Pokedex {
 
     addCommand(commandFactory: CLICommandOrFactory, aliases: string[] = []): Pokedex {
         const command = typeof commandFactory === 'function'
-            ? commandFactory(this._interface)
+            ? commandFactory()
             : commandFactory;
 
         aliases.splice(0, 0, command.name);
@@ -58,7 +62,7 @@ export class Pokedex {
     }
 
     run(): void {
-        this._interface.prompt();
+        this._readline.prompt();
     }
 
     help(): void {
