@@ -1,4 +1,4 @@
-import { createInterface, Interface } from "node:readline";
+import { createInterface, type Interface } from "node:readline";
 import { stdin, stdout } from "node:process";
 import { cleanInput } from "./repl.js";
 
@@ -11,8 +11,8 @@ export type CLICommand = {
 export type CLICommandOrFactory = CLICommand | ((rl : Interface) => CLICommand);
 
 export class Pokedex {
-    private _commands: Record<string, CLICommand>;
-    private _interface: Interface;
+    private readonly _commands: Record<string, CLICommand>;
+    private readonly _interface: Interface;
 
     constructor(commands: CLICommandOrFactory[] = []) {
         this._commands = {};
@@ -23,16 +23,9 @@ export class Pokedex {
             prompt: 'Pokedex > ',
         });
 
-        this.addCommand({
-            name: 'exit',
-            description: 'Exits the application',
-            callback: () => {
-                console.log('Closing the Pokedex... Goodbye!');
-                process.exit(0);
-            },
-        }, ['quit', 'q']);
-
-        this.addCommand({name: 'help', description: 'Prints this message.', callback: () => this.help()}, ['h']);
+        this.addCommand({ name: 'exit', description: 'Exits the application', callback: () => this.exit() }, ['quit', 'q']);
+        this.addCommand({ name: 'help', description: 'Prints this message.', callback: () => this.help() }, ['h']);
+        commands.forEach(command => this.addCommand(command));
 
         rl.on('line', (line) => {
             const words = cleanInput(line);
@@ -71,5 +64,10 @@ export class Pokedex {
     help(): void {
         console.log('Welcome to the Pokedex!\nUsage:\n');
         Object.keys(this._commands).forEach(key => console.log(`- ${key}\t${this._commands[key].description}`));
+    }
+
+    exit(): void {
+        console.log('Closing the Pokedex... Goodbye!');
+        process.exit(0);
     }
 }
