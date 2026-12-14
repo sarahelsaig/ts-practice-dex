@@ -1,11 +1,15 @@
 import { createInterface, type Interface } from "node:readline";
 import { stdin, stdout } from "node:process";
 import { cleanInput } from "./repl.js";
+import { asyncWrapProviders } from "node:async_hooks";
+
+export type CLICommandResult = boolean | undefined | Promise<any>
+export type CLICommandCallback = (self: Pokedex, args: string[], rawLine: string) => CLICommandResult;
 
 export type CLICommand = {
     name: string;
     description: string;
-    callback: (self: Pokedex, args: string[], rawLine: string) => void;
+    callback: CLICommandCallback;
 };
 
 export type CLICommandOrFactory = CLICommand | (() => CLICommand);
@@ -21,30 +25,37 @@ export class Pokedex {
     constructor(commands: CLICommandOrFactory[] = []) {
         this._commands = {};
 
-        const rl = this._readline = createInterface({
+        this._readline = createInterface({
             input: stdin,
             output: stdout,
             prompt: 'Pokedex > ',
         });
 
-        this.addCommand({ name: 'exit', description: 'Exits the application', callback: () => this.exit() }, ['quit', 'q']);
-        this.addCommand({ name: 'help', description: 'Prints this message.', callback: () => this.help() }, ['h']);
+        this.addCommand({ name: 'exit', description: 'Exits the application', callback: () => { this.exit(); } }, ['quit', 'q']);
+        this.addCommand({ name: 'help', description: 'Prints this message.', callback: () => { this.help(); } }, ['h']);
         commands.forEach(command => this.addCommand(command));
 
-        rl.on('line', (line) => {
+        this._readline.on('line', (line) => {
             const words = cleanInput(line);
             const command = words.length > 0 ? words[0] : undefined;
             const args = words.slice(1);
+            let doPrompt = true;
 
             if (command === undefined) {
                 // Do nothing.
-            } else if (this._commands[command]) {
-                this._commands[command].callback(this, args, line);
-            } else {
+            }
+            else if (this._commands[command]) {
+                const result = this._commands[command].callback(this, args, line);
+
+                // Automatically show prompt if the result is undefined or true. If it's a promise, the command is
+                // responsible for showing the prompt.
+                doPrompt = result === undefined || (typeof result === 'boolean' && result);
+            }
+            else {
                 console.error('Unknown command');
             }
 
-            rl.prompt();
+            if (doPrompt) this._readline.prompt();
         });
     }
 
