@@ -46,9 +46,9 @@ describe('Cache', () => {
     });
 
     test('check stale', async () => {
-        const cache = init(10, 1000);
+        const cache = init(10, 100);
         expect(cache.get<TestType1>('/user/1')).toEqual({ name: 'test', age: 30 });
-        await delay(1100);
+        await delay(2200);
         expect(cache.get<TestType1>('/user/1')).toBe(undefined);
     });
 });

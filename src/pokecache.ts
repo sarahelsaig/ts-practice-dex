@@ -1,6 +1,5 @@
 function isStale(date : Date | undefined, lifetime : number) {
-    const time = date?.getTime();
-    return time === undefined || (new Date().getTime() - time) / 1000 > lifetime;
+    return date === undefined || (new Date().getTime() - date.getTime()) > lifetime;
 }
 
 export class PokeCache {
@@ -11,7 +10,7 @@ export class PokeCache {
 
     get interval() { return this.#interval; }
     set interval(value: number | undefined) {
-        this.stopReapLoop();
+        this.#stopReapLoop();
         this.#interval = value ?? -1;
         this.#intervalId = this.#startReapLoop();
     }
@@ -22,28 +21,39 @@ export class PokeCache {
         this.#intervalId = this.#startReapLoop();
     }
 
-    add<T>(key : string, val : T) {
+    add<T>(key : string, val : T) : T {
         this.#cache.set(key, { createdAt: new Date(), value: val });
+        // console.log('CACHE STATE:', key, Array.from(this.#cache.keys()), this.#interval, this.#lifetime);
+        return val;
     }
 
     get<T>(key : string) : T | undefined {
         const entry = this.#cache.get(key);
+        // console.log('CACHE STATE:', key, Array.from(this.#cache.keys()), this.#interval, this.#lifetime);
         if (entry === undefined || isStale(entry.createdAt, this.#lifetime)) return undefined;
         return entry.value as T;
     }
 
-    stopReapLoop() {
+    close() {
+        this.#stopReapLoop();
+        this.#cache.clear();
+    }
+
+    #stopReapLoop() {
         if (this.#intervalId === undefined) return;
 
-        this.#intervalId = undefined;
         clearInterval(this.#intervalId);
+        this.#intervalId = undefined;
     }
 
     #reap() {
         this.#cache
             .keys()
-            .filter(key => this.#cache.get(key)?.createdAt)
-            .forEach(key => this.#cache.delete(key));
+            .filter(key => isStale(this.#cache.get(key)?.createdAt, this.#lifetime))
+            .forEach(key => {
+                // console.log("REAPING " + key)
+                this.#cache.delete(key);
+            });
     }
 
     #startReapLoop() : NodeJS.Timeout | undefined {

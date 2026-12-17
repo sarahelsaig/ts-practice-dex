@@ -1,3 +1,5 @@
+import { PokeCache } from "./pokecache.js";
+
 export type Resource = {
     name: string,
     url: string,
@@ -42,20 +44,16 @@ export type Location = {
 const baseURL = 'https://pokeapi.co/api/v2';
 const routeLocationArea = '/location-area/';
 
-async function get<T>(route: string, setURL: (url : URL) => void) {
-    const url = new URL(baseURL + route);
-    setURL(url);
-
-    const response = await fetch(url, { method: 'GET' });
-    return await response.json() as T;
-}
-
 export class PokeAPI {
-    constructor() {}
+    #cache : PokeCache;
+
+    constructor(interval : number = 1000, lifetime : number = 300_000) {
+        this.#cache = new PokeCache(interval, lifetime);
+    }
 
     fetchLocations(pageIndex : number = 0, limit : number = 20): Promise<ShallowLocations> {
         const offset = pageIndex * limit;
-        return get<ShallowLocations>(routeLocationArea, url => {
+        return this.#get<ShallowLocations>(routeLocationArea, url => {
             url.searchParams.set('limit', limit.toString());
             url.searchParams.set('offset', offset.toString());
         });
@@ -65,6 +63,26 @@ export class PokeAPI {
         const id = typeof idOrUrl === 'number'
             ? idOrUrl.toString()
             : (idOrUrl.includes(routeLocationArea) ? idOrUrl.split(routeLocationArea)[1].split('/')[0] : idOrUrl);
-        return get<Location>(`${routeLocationArea}/${id}/`, _ => {});
+        return this.#get<Location>(`${routeLocationArea}/${id}/`, _ => {});
+    }
+
+    closeCache() {
+        this.#cache.close();
+    }
+
+    async #get<T>(route: string, setURL: (url : URL) => void) : Promise<T> {
+        const url = new URL(baseURL + route);
+        setURL(url);
+        const absoluteURL = url.toString();
+
+        const cached = this.#cache.get<T>(absoluteURL);
+        if (cached !== undefined) {
+            console.log('PAGE IS CACHED!!');
+            return cached;
+        }
+
+        console.log('PAGE IS NOT CACHED!!');
+        const response = await fetch(url, { method: 'GET' });
+        return this.#cache.add<T>(absoluteURL, await response.json() as T);
     }
 }

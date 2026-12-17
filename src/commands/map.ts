@@ -17,7 +17,7 @@ export const map : CLICommand = {
         }
 
         try {
-            const response = await new PokeAPI().fetchLocations(page);
+            const response = await self.api.fetchLocations(page);
             response.results.forEach(result => {
                 console.log(result.name);
             });

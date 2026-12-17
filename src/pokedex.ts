@@ -1,7 +1,7 @@
 import { createInterface, type Interface } from "node:readline";
 import { stdin, stdout } from "node:process";
 import { cleanInput } from "./repl.js";
-import { asyncWrapProviders } from "node:async_hooks";
+import { PokeAPI } from "./pokeapi.js";
 
 export type CLICommandResult = boolean | undefined | Promise<any>
 export type CLICommandCallback = (self: Pokedex, args: string[], rawLine: string) => CLICommandResult;
@@ -15,12 +15,12 @@ export type CLICommand = {
 export type CLICommandOrFactory = CLICommand | (() => CLICommand);
 
 export class Pokedex {
-    readonly #commands: Record<string, CLICommand>;
-    readonly #readline: Interface;
+    readonly #commands : Record<string, CLICommand>;
+    readonly #readline : Interface;
+    readonly #api = new PokeAPI();
 
-    get readline() : Interface {
-        return this.#readline;
-    }
+    get readline() : Interface { return this.#readline; }
+    get api() : PokeAPI { return this.#api; }
 
     constructor(commands: CLICommandOrFactory[] = []) {
         this.#commands = {};
@@ -83,6 +83,7 @@ export class Pokedex {
 
     exit(): void {
         console.log('Closing the Pokedex... Goodbye!');
+        this.#api.closeCache();
         process.exit(0);
     }
 }
