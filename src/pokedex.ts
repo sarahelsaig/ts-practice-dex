@@ -15,17 +15,17 @@ export type CLICommand = {
 export type CLICommandOrFactory = CLICommand | (() => CLICommand);
 
 export class Pokedex {
-    private readonly _commands: Record<string, CLICommand>;
-    private readonly _readline: Interface;
+    readonly #commands: Record<string, CLICommand>;
+    readonly #readline: Interface;
 
     get readline() : Interface {
-        return this._readline;
+        return this.#readline;
     }
 
     constructor(commands: CLICommandOrFactory[] = []) {
-        this._commands = {};
+        this.#commands = {};
 
-        this._readline = createInterface({
+        this.#readline = createInterface({
             input: stdin,
             output: stdout,
             prompt: 'Pokedex > ',
@@ -35,7 +35,7 @@ export class Pokedex {
         this.addCommand({ name: 'help', description: 'Prints this message.', callback: () => { this.help(); } }, ['h']);
         commands.forEach(command => this.addCommand(command));
 
-        this._readline.on('line', (line) => {
+        this.#readline.on('line', (line) => {
             const words = cleanInput(line);
             const command = words.length > 0 ? words[0] : undefined;
             const args = words.slice(1);
@@ -44,8 +44,8 @@ export class Pokedex {
             if (command === undefined) {
                 // Do nothing.
             }
-            else if (this._commands[command]) {
-                const result = this._commands[command].callback(this, args, line);
+            else if (this.#commands[command]) {
+                const result = this.#commands[command].callback(this, args, line);
 
                 // Automatically show prompt if the result is undefined or true. If it's a promise, the command is
                 // responsible for showing the prompt.
@@ -55,7 +55,7 @@ export class Pokedex {
                 console.error('Unknown command');
             }
 
-            if (doPrompt) this._readline.prompt();
+            if (doPrompt) this.#readline.prompt();
         });
     }
 
@@ -66,19 +66,19 @@ export class Pokedex {
 
         aliases.splice(0, 0, command.name);
         for (let i = 0; i < aliases.length; i++) {
-            this._commands[aliases[i].toLocaleLowerCase()] = command;
+            this.#commands[aliases[i].toLocaleLowerCase()] = command;
         }
 
         return this;
     }
 
     run(): void {
-        this._readline.prompt();
+        this.#readline.prompt();
     }
 
     help(): void {
         console.log('Welcome to the Pokedex!\nUsage:\n');
-        Object.keys(this._commands).forEach(key => console.log(`- ${key}\t${this._commands[key].description}`));
+        Object.keys(this.#commands).forEach(key => console.log(`- ${key}\t${this.#commands[key].description}`));
     }
 
     exit(): void {
