@@ -26,4 +26,3 @@ describe('cleanInput should work', () => {
         expect(actual).toEqual(expected);
     });
 });
-
