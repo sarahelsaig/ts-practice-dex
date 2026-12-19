@@ -44,6 +44,12 @@ export type Location = {
 const baseURL = 'https://pokeapi.co/api/v2';
 const routeLocationArea = '/location-area/';
 
+function getId(idOrUrl: string | number) : string {
+    return typeof idOrUrl === 'number'
+        ? idOrUrl.toString()
+        : idOrUrl.split('/').filter(word => word?.trim()).reduce((_,x) => x, '');
+}
+
 export class PokeAPI {
     #cache : PokeCache;
 
@@ -59,10 +65,8 @@ export class PokeAPI {
         });
     }
 
-    fetchLocation(idOrUrl: string | number): Promise<Location> {
-        const id : string = typeof idOrUrl === 'number'
-            ? idOrUrl.toString()
-            : idOrUrl.split('/').filter(word => word?.trim()).reduce((_,x) => x, '');
+    fetchLocation(idOrUrl : string | number) : Promise<Location> {
+        const id = getId(idOrUrl);
         return this.#get<Location>(`${routeLocationArea}/${id}/`, _ => {});
     }
 
