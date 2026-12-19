@@ -1,5 +1,4 @@
 import { CLICommand, Pokedex } from "../pokedex.js";
-import { PokeAPI } from "../pokeapi.js";
 
 let page = 0;
 

@@ -60,9 +60,9 @@ export class PokeAPI {
     }
 
     fetchLocation(idOrUrl: string | number): Promise<Location> {
-        const id = typeof idOrUrl === 'number'
+        const id : string = typeof idOrUrl === 'number'
             ? idOrUrl.toString()
-            : (idOrUrl.includes(routeLocationArea) ? idOrUrl.split(routeLocationArea)[1].split('/')[0] : idOrUrl);
+            : idOrUrl.split('/').filter(word => word?.trim()).reduce((_,x) => x, '');
         return this.#get<Location>(`${routeLocationArea}/${id}/`, _ => {});
     }
 
@@ -77,11 +77,11 @@ export class PokeAPI {
 
         const cached = this.#cache.get<T>(absoluteURL);
         if (cached !== undefined) {
-            console.log('PAGE IS CACHED!!');
+            // console.log('PAGE IS CACHED!!');
             return cached;
         }
 
-        console.log('PAGE IS NOT CACHED!!');
+        // console.log('PAGE IS NOT CACHED!!');
         const response = await fetch(url, { method: 'GET' });
         return this.#cache.add<T>(absoluteURL, await response.json() as T);
     }

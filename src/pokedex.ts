@@ -3,7 +3,7 @@ import { stdin, stdout } from "node:process";
 import { cleanInput } from "./repl.js";
 import { PokeAPI } from "./pokeapi.js";
 
-export type CLICommandResult = boolean | undefined | Promise<any>
+export type CLICommandResult = boolean | undefined | Promise<void>
 export type CLICommandCallback = (self: Pokedex, args: string[], rawLine: string) => CLICommandResult;
 
 export type CLICommand = {
