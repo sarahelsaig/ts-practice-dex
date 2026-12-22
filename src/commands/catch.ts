@@ -26,9 +26,15 @@ async function catchAsync(self : Pokedex, name : string, ball : BallTypes = 'nor
 
     try{
         const mon = await self.api.fetchPokemon(name);
-        const catchRate = mon.base_experience ?? 1;
-        const target = odds[ball];
+        const catchRate = mon?.base_experience ?? -1;
 
+        if (catchRate < 0) {
+            console.log(`${name} is not found!`);
+            self.readline.prompt();
+            return;
+        }
+
+        const target = odds[ball];
         const roll = Math.floor(Math.random() * catchRate);
         const isCaught = roll < target;
         console.log(name + ' ' + (isCaught ? 'was caught!' : 'escaped!'));

@@ -46,7 +46,7 @@ export class Pokedex {
             if (command === undefined) {
                 // Do nothing.
             }
-            else if (this.#commands[command]) {
+            else if (command in this.#commands) {
                 const result = this.#commands[command].callback(this, args, line);
 
                 // Automatically show prompt if the result is undefined or true. If it's a promise, the command is
