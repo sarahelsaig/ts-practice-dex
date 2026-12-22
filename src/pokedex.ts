@@ -18,6 +18,7 @@ export class Pokedex {
     readonly #commands : Record<string, CLICommand>;
     readonly #readline : Interface;
     readonly #api = new PokeAPI();
+    readonly #caught : Set<string> = new Set<string>();
 
     get readline() : Interface { return this.#readline; }
     get api() : PokeAPI { return this.#api; }
@@ -70,6 +71,14 @@ export class Pokedex {
         }
 
         return this;
+    }
+
+    addPokemon(name : string) : void {
+        this.#caught.add(name.toLowerCase());
+    }
+
+    getCaughtPokemon() : string[] {
+        return Array.from(this.#caught)
     }
 
     run(): void {
