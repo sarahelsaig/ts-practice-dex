@@ -33,6 +33,7 @@ export class Pokedex {
         });
 
         this.addCommand({ name: 'exit', description: 'Exits the application', callback: () => { this.exit(); } }, ['quit', 'q']);
+        this.addCommand({ name: 'show', description: 'Lists your caught Pokémon', callback: () => { this.show(); } }, ['pokedex']);
         this.addCommand({ name: 'help', description: 'Prints this message.', callback: () => { this.help(); } }, ['h']);
         commands.forEach(command => this.addCommand(command));
 
@@ -92,6 +93,16 @@ export class Pokedex {
     help(): void {
         console.log('Welcome to the Pokedex!\nUsage:\n');
         Object.keys(this.#commands).forEach(key => console.log(`- ${key}\t${this.#commands[key].description}`));
+    }
+
+    show(): void {
+        if (this.#caught.size === 0) {
+            console.log('Your Pokédex is empty!');
+        }
+        else {
+            console.log('Your Pokédex');
+            this.#caught.forEach(x => console.log(`  - ${x}`));
+        }
     }
 
     exit(): void {
