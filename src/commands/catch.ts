@@ -53,7 +53,7 @@ export const catchCommand : CLICommand = {
         console.log(`USAGE: catch pokemon-name [ball-type]`);
         console.log(`e.g.: catch pikachu`);
         console.log(`e.g.: catch blastoise ultra`);
-        console.log(`Valid ball types: normal, great, ultra, master. By default normal ball is used.`)
+        console.log(`Valid ball types: normal, great, ultra, master. By default normal ball is used.`);
         return true;
     },
 }

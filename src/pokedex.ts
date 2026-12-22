@@ -81,6 +81,10 @@ export class Pokedex {
         return Array.from(this.#caught)
     }
 
+    isCaught(name : string) : boolean {
+        return this.#caught.has(name.toLowerCase());
+    }
+
     run(): void {
         this.#readline.prompt();
     }
